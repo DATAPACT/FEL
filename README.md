@@ -1,1 +1,102 @@
-# FEL
+# Fairness Encoding in Logical Tensor Networks (FEL)
+
+
+<img src="https://www.unimib.it/sites/default/files/styles/foto_paragrafo_testo_640x360/public/logoist_3.jpg?itok=BigfOgRf" alt="UniMiB logo" width="80" />
+
+
+Software GitHub Repository: [github.com/unimib-datAI/FEL](https://github.com/unimib-datAI/FEL)
+
+
+## **General Description**
+FEL is a debiasing framework for feature-based binary classification tasks.
+
+- Integrates fairness and accuracy objectives within the Logical Tensor Networks (LTN) framework, where learning is guided by logical axioms rather than direct loss modifications.
+- Through classification axioms, the model learns to correctly represent the relationship between features and target labels, ensuring predictive accuracy.
+- Fairness axioms introduce constraints that promote statistical parity between sensitive groups, embedding fairness directly into the training process.
+- Evaluation combines both perspectives:
+    - Fairness is assessed using Statistical Parity Distance (SPD) and Disparate Impact (DI).
+    - Performance is measured through overall classification accuracy.
+
+
+## **Top Features**
+- Declarative representation of constraints: no need to modify the loss function
+- Compositionality: can be generalised to different fairness definitions
+- Actively control the level of fairness
+- No need to transpose the definition into a metric
+
+
+
+
+## **Setup Instructions**
+
+**1. Prerequisites**
+1. Install Docker
+2. Create a YAML config file (example: `src/config.yaml`)
+3. Prepare a CSV dataset with headers
+
+**2. Build the Docker image**
+```bash
+$ docker build -t my_env .
+```
+
+**3. Run the container**
+```bash
+$ docker run --gpus all -it -v $(pwd)/src:/home/developer/src -w /home/developer my_env bash
+```
+
+**4. Inside the container**
+```bash
+$ wandb login
+$ python src/main.py --config ./src/config.yaml --data-path ./data/my_dataset.csv
+```
+
+## **Configuration Guide**
+There quired YAML file need to specify the following parameters:
+### Data Configuration
+- **target_variable**: Column name containing binary outcomes
+- **sensitive_feature**: Column name of the protected attribute
+- **labels**:
+  - **positive**: The outcome value to balance fairly across groups
+  - **negative**: The other possible outcome value
+- **protected_values**:
+  - **privileged**: Value(s) marking the privileged group
+  - **unprivileged**: Value(s) marking the unprivileged group
+
+### Model Configuration
+- **hidden_layer_sizes**: Neural network architecture [list of integers]
+- **implies**: LTN fuzzy implication operator:
+  - Options: KleeneDienes, Godel, Reichenbach, Goguen, Luk
+- **p_mean**: Aggregation parameter 
+- **aggregator_deviation**: Deviation control in aggregator 
+
+### Training Configuration
+- **epochs**: Number of training iterations
+
+## Understanding "Positive" and "Negative" Labels
+
+The choice of positive/negative labels is crucial:
+- **Positive**: The outcome you want to balance fairly across groups
+  - Example: loan_approved=1 means "approved"
+  - Fairness metrics measure this outcome's distribution
+- **Negative**: The alternative outcome
+  - Not directly balanced by fairness constraints
+
+
+Examples:
+
+- Loan approval: positive = 1 (approved), negative = 0 (denied) → approval rates should be similar across groups.
+
+- Disease detection: positive = “has_disease”, negative = “no_disease” → detection rates should be comparable across groups.
+
+## **License**
+
+FEL is open-source and released under the [Apache-2.0](./LICENSE) License.
+
+
+## **Cite this Work**
+
+Greco, G., Alberici, F., Palmonari, M., & Cosentini, A. (2023).
+Declarative Encoding of Fairness in Logic Tensor Networks.
+Frontiers in Artificial Intelligence and Applications, 372, 908–915.
+IOS Press BV.
+https://boa.unimib.it/bitstream/10281/462523/1/Greco-2023-ECAI-VoR.pdf
